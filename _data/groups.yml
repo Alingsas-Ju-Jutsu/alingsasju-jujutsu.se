@@ -41,12 +41,12 @@ groups:
     sessions:
       - day: Tisdagar
         label: Nybörjare
-        short_label: Ny
+        short_label: Nyb.
         start: "18.00"
         end: "19.00"
       - day: Torsdagar
         label: Avancerad
-        short_label: Adv.
+        short_label: Avanc.
         start: "18.30"
         end: "19.30"
       - day: Söndagar

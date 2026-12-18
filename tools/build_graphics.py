@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import yaml
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = {
@@ -14,6 +14,11 @@ FONTS = {
     "typewriter": ("DejaVuSansMono.ttf", "DejaVuSansMono-Bold.ttf"),
     "antonio": ("Antonio.ttf", "Antonio.ttf"),
 }
+
+
+def estimate_glow_color(image):
+    bottom = image.convert("RGB").crop((0, image.height * 4 // 5, image.width, image.height))
+    return tuple(ImageStat.Stat(bottom).median)
 
 
 def build_graphic(background, output, preview_output, sizes, background_colors=None):
@@ -265,6 +270,11 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
     text_glow = config.get("text_glow", False)
     if not isinstance(text_glow, bool):
         raise ValueError("Graphic text_glow must be true or false.")
+    text_glow_color = config.get("text_glow_color")
+    if text_glow_color not in (None, "") and (
+        not isinstance(text_glow_color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", text_glow_color)
+    ):
+        raise ValueError("Graphic text_glow_color must be a hex color in #RRGGBB format.")
     font_color = config.get("font_color", "#ffffff")
     if not isinstance(font_color, str) or len(font_color) != 7 or font_color[0] != "#":
         raise ValueError("Graphic font_color must be a hex color in #RRGGBB format.")
@@ -291,6 +301,8 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
     )
     with Image.open(background_path) as background:
         original_width = background.width
+        if text_glow and not text_glow_color:
+            text_glow_color = estimate_glow_color(background)
     if original_width not in sizes:
         sizes = [*sizes, original_width]
     margin_percent = config["bottom_margin_percent"]
@@ -420,7 +432,7 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
                     radius=padding, fill=190,
                 )
             mask = mask.filter(ImageFilter.GaussianBlur(radius=6 * scale))
-            glow = Image.new("RGBA", image.size, "white")
+            glow = Image.new("RGBA", image.size, text_glow_color)
             glow.putalpha(mask)
             image.alpha_composite(glow)
             draw = ImageDraw.Draw(image)

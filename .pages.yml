@@ -240,7 +240,8 @@ content:
               - { name: bottom_margin_percent, label: Bottenmarginal (%), type: number }
               - { name: font, label: Typsnitt, type: select, options: { values: [antonio, typewriter, condensed] } }
               - { name: font_color, label: Textfärg (hex), type: string }
-              - { name: text_glow, label: Vitt sken bakom texten, type: boolean, required: false }
+              - { name: text_glow, label: Sken bakom texten, type: boolean, required: false }
+              - { name: text_glow_color, label: Skenets färg (hex), type: string, required: false, description: "Lämna tomt för att hämta färgen från bildens nederkant." }
               - { name: font_size, label: Textstorlek, type: number }
               - { name: line_spacing, label: Radavstånd, type: number }
               - { name: term_start_font_size, label: Textstorlek terminsstart, type: number }

@@ -25,7 +25,7 @@ graphics:
     font: typewriter
     font_color: "#000000"
     text_glow: true
-    font_size: 22
+    font_size: 24
     line_spacing: 10
     term_start_font_size: 35
     term_start_spacing: 15
