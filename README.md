@@ -35,7 +35,10 @@ Varje grupp under `groups` innehåller namn, ålder, typ, återkommande
 träningstillfällen och graderingsinformation. Gruppnyckeln kopplar
 gruppen till instruktörerna i `_data/instructors.yml`. Varje post under `sessions`
 är ett träningstillfälle: `day` är veckodagen, `start` starttiden och `end`
-sluttiden.
+sluttiden. Lägg till en valfri `label` när ett pass behöver ett eget namn,
+till exempel `label: Nybörjare`. Namnet visas tillsammans med tiden på
+webbplatsen och träningsaffischen. En valfri `short_label: Ny` ger passet ett
+kortare namn på affischen; om det saknas används `label` även där.
 
 Exempel på en vuxengrupp med två träningstillfällen:
 

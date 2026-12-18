@@ -271,7 +271,19 @@ class GraphicTest(unittest.TestCase):
                         "sizes": [1200], "include_website": False,
                         "include_address": True, "bottom_margin_percent": 5, "font": style,
                     }}}))
-                    build(ROOT / "_data/groups.yml", output, "test", config)
+                    rendered = []
+                    original_text = ImageDraw.ImageDraw.text
+
+                    def capture(draw, position, value, **kwargs):
+                        rendered.append(value)
+                        return original_text(draw, position, value, **kwargs)
+
+                    with patch.object(ImageDraw.ImageDraw, "text", capture):
+                        build(ROOT / "_data/groups.yml", output, "test", config)
+                    for row in ("TISDAGAR · NY 18.00–19.00",
+                                "TORSDAGAR · ADV. 18.30–19.30",
+                                "SÖNDAGAR · ALLA 18.30–19.30"):
+                        self.assertIn(row, rendered)
                     with Image.open(output) as image:
                         image.verify()
                     for suffix in ("", "-cropped"):
@@ -371,11 +383,16 @@ class GraphicTest(unittest.TestCase):
                 )
                 schedule["term_start"]["date"] = date
                 schedule["groups"]["toddlers"]["sessions"][0]["start"] = time
+                schedule["groups"]["toddlers"]["sessions"][0]["label"] = "Knattepass"
                 source.write_text(yaml.safe_dump(schedule, allow_unicode=True))
                 rendered.clear()
                 with patch.object(ImageDraw.ImageDraw, "text", capture):
                     build(source, output)
                 text = " ".join(rendered).upper()
+                for row in ("TISDAGAR · NY 18.00–19.00",
+                            "TORSDAGAR · ADV. 18.30–19.30",
+                            "SÖNDAGAR · ALLA 18.30–19.30"):
+                    self.assertIn(row, rendered)
                 self.assertIn(date.upper(), text)
                 self.assertIn(time, text)
                 for group in schedule["groups"].values():
@@ -384,6 +401,9 @@ class GraphicTest(unittest.TestCase):
                     for session in group["sessions"]:
                         self.assertIn(session["day"].upper(), text)
                         self.assertIn(session["end"], text)
+                        label = session.get("short_label") or session.get("label")
+                        if label:
+                            self.assertIn(label.upper(), text)
                 for exception in schedule["exceptions"]:
                     self.assertNotIn(str(exception["date"]), text)
                     self.assertNotIn(exception["reason"].upper(), text)

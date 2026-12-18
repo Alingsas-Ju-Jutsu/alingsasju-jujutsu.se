@@ -38,7 +38,7 @@ Vi uppskattar engagemang och välkomnar dig som vill bidra till klubben, men fö
 {% endif %}
 {% for session in group.sessions %}
 
-- {{ session.day }} kl. {{ session.start }}–{{ session.end }}
+- {{ session.day | escape }}{% if session.label and session.label != "" %} · {{ session.label | escape }}{% endif %} kl. {{ session.start | escape }}–{{ session.end | escape }}
 {% endfor %}
 {% endif %}
 {% endfor %}

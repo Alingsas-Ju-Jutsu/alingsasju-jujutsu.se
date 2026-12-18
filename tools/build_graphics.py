@@ -345,6 +345,11 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
         columns = min(3, len(schedule["schedule"]))
         column_width = (base_width - 100) / columns
 
+        def session_text(session):
+            label = session.get("short_label") or session.get("label")
+            suffix = f" · {label}" if label else ""
+            return f'{session["day"]}{suffix} {session["start"]}–{session["end"]}'.upper()
+
         def group_rows(y, measure=False, bottom_spacing=45):
             for offset in range(0, len(schedule["schedule"]), columns):
                 bottom = y
@@ -357,10 +362,19 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
                     end = text(f'{group["name"]} {group["ages"]}'.upper(), y,
                                size=round(font_size * 1.2), bold=True, **options)
                     end += round(12 * scale)
+                    session_size = font_size
+                    if any(session.get("short_label") for session in group["sessions"]):
+                        minimum_size = max(1, round(font_size * 0.7))
+                        while session_size > minimum_size:
+                            font = ImageFont.truetype(str(font_directory / regular),
+                                                      max(1, round(session_size * scale)))
+                            if all(draw.textlength(session_text(session), font=font)
+                                   <= (column_width - 35) * scale for session in group["sessions"]):
+                                break
+                            session_size -= 1
                     for session in group["sessions"]:
                         end = text(
-                            f'{session["day"]} {session["start"]}–{session["end"]}'.upper(),
-                            end, size=font_size, **options,
+                            session_text(session), end, size=session_size, **options,
                         )
                     bottom = max(bottom, end)
                 y = bottom + round(45 * scale)

@@ -33,7 +33,7 @@
       <dl class="training-schedule__sessions">
         {% for session in group.sessions %}
           <div>
-            <dt>{{ session.day | escape }}</dt>
+            <dt>{{ session.day | escape }}{% if session.label and session.label != "" %} · {{ session.label | escape }}{% endif %}</dt>
             <dd>{{ session.start | escape }} – {{ session.end | escape }}</dd>
           </div>
         {% endfor %}

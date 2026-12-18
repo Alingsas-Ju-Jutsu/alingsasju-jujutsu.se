@@ -173,6 +173,7 @@ class DatedContentTest < Minitest::Test
       File.write(File.join(source, "_layouts/default.html"), "---\n---\n{{ content }}")
       FileUtils.cp(File.join(root, "_club_pages/index.md"), File.join(source, "index.md"))
       FileUtils.cp(File.join(root, "_club_pages/foreningen/handelser.md"), File.join(source, "handelser.md"))
+      FileUtils.cp(File.join(root, "_club_pages/traning-praktiskt/barntraning.md"), File.join(source, "barntraning.md"))
       File.write(File.join(source, "schema.html"), "---\n---\n{% include training-schedule.html show_grading=true %}")
       File.write(File.join(source, "borja.html"), "---\n---\n{% include training-schedule.html %}")
       entries = [
@@ -192,7 +193,10 @@ class DatedContentTest < Minitest::Test
         "groups" => {
           "old" => { "name" => "Old group", "grading" => { "date" => "2026-11-26" } },
           "current" => {
-            "name" => "Current group", "type" => "barn", "sessions" => [{ "day" => "Sunday", "start" => "18.00", "end" => "19.00" }],
+            "name" => "Current group", "type" => "barn", "sessions" => [
+              { "day" => "Sunday", "label" => "Beginner <group>", "start" => "18.00", "end" => "19.00" },
+              { "day" => "Tuesday", "start" => "18.00", "end" => "19.00" }
+            ],
             "grading" => { "date" => "2026-11-27", "time" => "14:00", "is_preliminary" => true }
           }
         },
@@ -218,6 +222,7 @@ class DatedContentTest < Minitest::Test
         home = Nokogiri::HTML(File.read(File.join(source, "_site/index.html")))
         schema = Nokogiri::HTML(File.read(File.join(source, "_site/schema.html")))
         beginner = Nokogiri::HTML(File.read(File.join(source, "_site/borja.html")))
+        children = Nokogiri::HTML(File.read(File.join(source, "_site/traning-praktiskt/barntraning/index.html")))
         events = Nokogiri::HTML(File.read(File.join(source, "_site/foreningen/handelser/index.html")))
         if index.zero?
           assert_equal ["Today", "Current group – preliminär gradering", "Day 42", "Too far"], events.css(".event-summary h2").map(&:text)
@@ -232,8 +237,13 @@ class DatedContentTest < Minitest::Test
         assert_empty home.css(".notice-board script")
         assert_empty home.css("[data-grading-date], [data-exception-date]")
         assert_empty beginner.css(".training-schedule__gradings")
-        [home, schema, beginner].each do |html|
+        [home, schema, beginner, children].each do |html|
           assert_includes html.text, "Sunday"
+          assert_includes html.text, "Beginner <group>"
+          assert_includes html.text, "Tuesday"
+          assert_empty html.css("group")
+        end
+        [home, schema, beginner].each do |html|
           refute_includes html.text, "Old exception"
           assert_equal visible ? 1 : 0, html.css(".training-schedule__exceptions").length
         end

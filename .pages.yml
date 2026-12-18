@@ -118,6 +118,8 @@ content:
                 list: true
                 fields:
                   - { name: day, label: Dag, type: string, description: "T.ex. Söndagar" }
+                  - { name: label, label: Passets namn, type: string, required: false, description: "Valfritt, t.ex. Mon nybörjare" }
+                  - { name: short_label, label: Kort namn på affischen, type: string, required: false, description: "Valfritt, t.ex. Ny. Annars används passets namn." }
                   - { name: start, label: Start, type: string, description: "Format 18.30" }
                   - { name: end, label: Slut, type: string, description: "Format 19.30" }
               - name: grading
