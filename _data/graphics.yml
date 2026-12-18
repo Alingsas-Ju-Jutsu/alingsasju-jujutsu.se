@@ -19,7 +19,7 @@ graphics:
     include_schedule: true
     background: assets/source/tattoo_poster.jpg
     sizes: [1200]
-    include_website: false
+    include_website: true
     include_address: false
     bottom_margin_percent: 1
     font: typewriter
