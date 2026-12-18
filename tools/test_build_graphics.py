@@ -7,7 +7,7 @@ from unittest.mock import patch
 import yaml
 from PIL import Image, ImageDraw, ImageOps
 
-from build_graphics import ROOT, build
+from build_graphics import ROOT, build, estimate_glow_color
 
 
 class GraphicTest(unittest.TestCase):
@@ -271,7 +271,21 @@ class GraphicTest(unittest.TestCase):
                         "sizes": [1200], "include_website": False,
                         "include_address": True, "bottom_margin_percent": 5, "font": style,
                     }}}))
-                    build(ROOT / "_data/groups.yml", output, "test", config)
+                    rendered = []
+                    original_text = ImageDraw.ImageDraw.text
+
+                    def capture(draw, position, value, **kwargs):
+                        rendered.append(value)
+                        return original_text(draw, position, value, **kwargs)
+
+                    with patch.object(ImageDraw.ImageDraw, "text", capture):
+                        build(ROOT / "_data/groups.yml", output, "test", config)
+                    schedule = yaml.safe_load((ROOT / "_data/groups.yml").read_text())
+                    for session in schedule["groups"]["children"]["sessions"]:
+                        if session.get("short_label"):
+                            row = (f'{session["day"]} · {session["short_label"]} '
+                                   f'{session["start"]}–{session["end"]}').upper()
+                            self.assertIn(row, rendered)
                     with Image.open(output) as image:
                         image.verify()
                     for suffix in ("", "-cropped"):
@@ -290,6 +304,75 @@ class GraphicTest(unittest.TestCase):
             with Image.open(output) as image, Image.open(preview) as thumbnail:
                 self.assertEqual(thumbnail.size, (480, 600))
                 self.assertEqual(image.width / image.height, thumbnail.width / thumbnail.height)
+
+    def test_schedule_text_glow_is_optional_and_only_lightens_behind_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            background = directory / "background.png"
+            Image.new("RGB", (600, 800), (20, 40, 60)).save(background)
+            schedule = directory / "groups.yml"
+            schedule.write_text(yaml.safe_dump({
+                "term_start": {"date": "2027-01-10"},
+                "groups": {"children": {
+                    "name": "Barn", "ages": "9–14 år",
+                    "sessions": [{"day": "Söndagar", "start": "18.30", "end": "19.30"}],
+                }},
+            }, allow_unicode=True))
+            settings = {
+                "background": str(background), "sizes": [],
+                "include_website": False, "include_address": False,
+                "bottom_margin_percent": 5, "font": "condensed", "font_color": "#000000",
+                "text_glow_color": "#ffffff",
+            }
+            config = directory / "graphics.yml"
+            images = []
+            for enabled in (False, True):
+                settings["text_glow"] = enabled
+                config.write_text(yaml.safe_dump({"graphics": {"test": settings}}))
+                output = directory / f"poster-{enabled}.png"
+                build(schedule, output, "test", config)
+                with Image.open(directory / f"poster-{enabled}-original.png") as image:
+                    images.append(image.copy())
+            without, with_glow = images
+            self.assertEqual(without.getpixel((0, 0)), with_glow.getpixel((0, 0)))
+            self.assertTrue(any(
+                all(bright >= dark for bright, dark in zip(glow, plain)) and glow != plain
+                for plain, glow in zip(without.getdata(), with_glow.getdata())
+            ))
+            self.assertIn((0, 0, 0), set(with_glow.getdata()))
+
+            settings.pop("text_glow_color")
+            config.write_text(yaml.safe_dump({"graphics": {"test": settings}}))
+            with patch("build_graphics.estimate_glow_color", return_value=(255, 255, 255)) as estimate:
+                build(schedule, directory / "automatic.png", "test", config)
+            estimate.assert_called_once()
+            with Image.open(directory / "automatic-original.png") as automatic:
+                self.assertEqual(automatic.tobytes(), with_glow.tobytes())
+
+            settings["text_glow_color"] = "#ff0000"
+            config.write_text(yaml.safe_dump({"graphics": {"test": settings}}))
+            with patch("build_graphics.estimate_glow_color") as estimate:
+                build(schedule, directory / "red.png", "test", config)
+            estimate.assert_not_called()
+            with Image.open(directory / "red-original.png") as red:
+                self.assertNotEqual(red.tobytes(), with_glow.tobytes())
+
+            settings["text_glow"] = "yes"
+            config.write_text(yaml.safe_dump({"graphics": {"test": settings}}))
+            with self.assertRaisesRegex(ValueError, "text_glow must be true or false"):
+                build(schedule, directory / "invalid.png", "test", config)
+            settings["text_glow"] = True
+            settings["text_glow_color"] = "white"
+            config.write_text(yaml.safe_dump({"graphics": {"test": settings}}))
+            with self.assertRaisesRegex(ValueError, "text_glow_color must be a hex color"):
+                build(schedule, directory / "invalid.png", "test", config)
+
+    def test_schedule_glow_defaults_to_median_background_color_at_bottom(self):
+        image = Image.new("RGB", (100, 100), (255, 0, 0))
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((0, 80, 99, 99), fill=(20, 120, 180))
+        draw.rectangle((0, 90, 9, 99), fill=(0, 0, 0))
+        self.assertEqual(estimate_glow_color(image), (20, 120, 180))
 
     def test_settings_control_background_optional_text_margin_and_exports(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -371,11 +454,17 @@ class GraphicTest(unittest.TestCase):
                 )
                 schedule["term_start"]["date"] = date
                 schedule["groups"]["toddlers"]["sessions"][0]["start"] = time
+                schedule["groups"]["toddlers"]["sessions"][0]["label"] = "Knattepass"
                 source.write_text(yaml.safe_dump(schedule, allow_unicode=True))
                 rendered.clear()
                 with patch.object(ImageDraw.ImageDraw, "text", capture):
                     build(source, output)
                 text = " ".join(rendered).upper()
+                for session in schedule["groups"]["children"]["sessions"]:
+                    if session.get("short_label"):
+                        row = (f'{session["day"]} · {session["short_label"]} '
+                               f'{session["start"]}–{session["end"]}').upper()
+                        self.assertIn(row, rendered)
                 self.assertIn(date.upper(), text)
                 self.assertIn(time, text)
                 for group in schedule["groups"].values():
@@ -384,6 +473,9 @@ class GraphicTest(unittest.TestCase):
                     for session in group["sessions"]:
                         self.assertIn(session["day"].upper(), text)
                         self.assertIn(session["end"], text)
+                        label = session.get("short_label") or session.get("label")
+                        if label:
+                            self.assertIn(label.upper(), text)
                 for exception in schedule["exceptions"]:
                     self.assertNotIn(str(exception["date"]), text)
                     self.assertNotIn(exception["reason"].upper(), text)

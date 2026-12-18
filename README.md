@@ -35,7 +35,10 @@ Varje grupp under `groups` innehåller namn, ålder, typ, återkommande
 träningstillfällen och graderingsinformation. Gruppnyckeln kopplar
 gruppen till instruktörerna i `_data/instructors.yml`. Varje post under `sessions`
 är ett träningstillfälle: `day` är veckodagen, `start` starttiden och `end`
-sluttiden.
+sluttiden. Lägg till en valfri `label` när ett pass behöver ett eget namn,
+till exempel `label: Nybörjare`. Namnet visas tillsammans med tiden på
+webbplatsen och träningsaffischen. En valfri `short_label: Ny` ger passet ett
+kortare namn på affischen; om det saknas används `label` även där.
 
 Exempel på en vuxengrupp med två träningstillfällen:
 
@@ -309,6 +312,10 @@ för ett smalt typsnitt eller `typewriter` för skrivmaskinsstil. Lägg till en
 ny nyckel under `graphics:` för en ny affisch; bygg den med
 `python tools/build_graphics.py --graphic <namn>`. Den första storleken skrivs
 till standardfilnamnet och följande storlekar får bredden tillagd.
+Ange `text_glow: true` för ett mjukt sken bakom varje textrad på
+träningsaffischen. Färgen uppskattas från bildens nedersta femtedel;
+ange exempelvis `text_glow_color: "#ffffff"` för att välja vit färg i stället.
+Utelämna `text_glow` eller ange `false` för inget sken.
 Affischen i bakgrundsbildens ursprungliga pixelstorlek finns även som
 `<namn>-graphic-original.png` och länkas från Grafik.
 Varje affischtyp får fyra ensidiga PDF-filer, i stående A4 och A3, med

@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import yaml
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = {
@@ -14,6 +14,11 @@ FONTS = {
     "typewriter": ("DejaVuSansMono.ttf", "DejaVuSansMono-Bold.ttf"),
     "antonio": ("Antonio.ttf", "Antonio.ttf"),
 }
+
+
+def estimate_glow_color(image):
+    bottom = image.convert("RGB").crop((0, image.height * 4 // 5, image.width, image.height))
+    return tuple(ImageStat.Stat(bottom).median)
 
 
 def build_graphic(background, output, preview_output, sizes, background_colors=None):
@@ -262,6 +267,14 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
         return
     if background_path.suffix.lower() == ".svg":
         raise ValueError("SVG graphics require include_schedule: false.")
+    text_glow = config.get("text_glow", False)
+    if not isinstance(text_glow, bool):
+        raise ValueError("Graphic text_glow must be true or false.")
+    text_glow_color = config.get("text_glow_color")
+    if text_glow_color not in (None, "") and (
+        not isinstance(text_glow_color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", text_glow_color)
+    ):
+        raise ValueError("Graphic text_glow_color must be a hex color in #RRGGBB format.")
     font_color = config.get("font_color", "#ffffff")
     if not isinstance(font_color, str) or len(font_color) != 7 or font_color[0] != "#":
         raise ValueError("Graphic font_color must be a hex color in #RRGGBB format.")
@@ -288,6 +301,8 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
     )
     with Image.open(background_path) as background:
         original_width = background.width
+        if text_glow and not text_glow_color:
+            text_glow_color = estimate_glow_color(background)
     if original_width not in sizes:
         sizes = [*sizes, original_width]
     margin_percent = config["bottom_margin_percent"]
@@ -314,6 +329,7 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
                 (width, round(original.height * width / original.width)), Image.Resampling.LANCZOS
             )
         draw = ImageDraw.Draw(image)
+        text_lines = []
 
         def text(value, y, size=34, bold=False, color=None, measure=False,
                  center=None, max_width=None):
@@ -338,12 +354,17 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
                 lines.append(line)
             for line in lines:
                 if not measure:
-                    draw.text((center, round(y)), line, font=font, fill=color, anchor="mt")
+                    text_lines.append(((center, round(y)), line, font, color))
                 y += size + round(line_spacing * scale)
             return y
 
         columns = min(3, len(schedule["schedule"]))
         column_width = (base_width - 100) / columns
+
+        def session_text(session):
+            label = session.get("short_label") or session.get("label")
+            suffix = f" · {label}" if label else ""
+            return f'{session["day"]}{suffix} {session["start"]}–{session["end"]}'.upper()
 
         def group_rows(y, measure=False, bottom_spacing=45):
             for offset in range(0, len(schedule["schedule"]), columns):
@@ -357,10 +378,19 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
                     end = text(f'{group["name"]} {group["ages"]}'.upper(), y,
                                size=round(font_size * 1.2), bold=True, **options)
                     end += round(12 * scale)
+                    session_size = font_size
+                    if any(session.get("short_label") for session in group["sessions"]):
+                        minimum_size = max(1, round(font_size * 0.7))
+                        while session_size > minimum_size:
+                            font = ImageFont.truetype(str(font_directory / regular),
+                                                      max(1, round(session_size * scale)))
+                            if all(draw.textlength(session_text(session), font=font)
+                                   <= (column_width - 35) * scale for session in group["sessions"]):
+                                break
+                            session_size -= 1
                     for session in group["sessions"]:
                         end = text(
-                            f'{session["day"]} {session["start"]}–{session["end"]}'.upper(),
-                            end, size=font_size, **options,
+                            session_text(session), end, size=session_size, **options,
                         )
                     bottom = max(bottom, end)
                 y = bottom + round(45 * scale)
@@ -391,6 +421,23 @@ def build(schedule_path, output, graphic_name="training", config_path=None, prev
         y += groups_end
         for value, size, bold in rows:
             y = text(value, y, size, bold) if value else y + round(size * scale)
+        if text_glow:
+            mask = Image.new("L", image.size)
+            mask_draw = ImageDraw.Draw(mask)
+            padding = max(1, round(7 * scale))
+            for position, line, font, _ in text_lines:
+                left, top, right, bottom = draw.textbbox(position, line, font=font, anchor="mt")
+                mask_draw.rounded_rectangle(
+                    (left - padding, top - padding, right + padding, bottom + padding),
+                    radius=padding, fill=190,
+                )
+            mask = mask.filter(ImageFilter.GaussianBlur(radius=6 * scale))
+            glow = Image.new("RGBA", image.size, text_glow_color)
+            glow.putalpha(mask)
+            image.alpha_composite(glow)
+            draw = ImageDraw.Draw(image)
+        for position, line, font, color in text_lines:
+            draw.text(position, line, font=font, fill=color, anchor="mt")
         destination.parent.mkdir(parents=True, exist_ok=True)
         graphic = image.convert("RGB")
         graphic.save(destination, optimize=True)
