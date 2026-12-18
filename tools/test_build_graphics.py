@@ -303,6 +303,46 @@ class GraphicTest(unittest.TestCase):
                 self.assertEqual(thumbnail.size, (480, 600))
                 self.assertEqual(image.width / image.height, thumbnail.width / thumbnail.height)
 
+    def test_schedule_text_glow_is_optional_and_only_lightens_behind_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            background = directory / "background.png"
+            Image.new("RGB", (600, 800), (20, 40, 60)).save(background)
+            schedule = directory / "groups.yml"
+            schedule.write_text(yaml.safe_dump({
+                "term_start": {"date": "2027-01-10"},
+                "groups": {"children": {
+                    "name": "Barn", "ages": "9–14 år",
+                    "sessions": [{"day": "Söndagar", "start": "18.30", "end": "19.30"}],
+                }},
+            }, allow_unicode=True))
+            settings = {
+                "background": str(background), "sizes": [],
+                "include_website": False, "include_address": False,
+                "bottom_margin_percent": 5, "font": "condensed", "font_color": "#000000",
+            }
+            config = directory / "graphics.yml"
+            images = []
+            for enabled in (False, True):
+                settings["text_glow"] = enabled
+                config.write_text(yaml.safe_dump({"graphics": {"test": settings}}))
+                output = directory / f"poster-{enabled}.png"
+                build(schedule, output, "test", config)
+                with Image.open(directory / f"poster-{enabled}-original.png") as image:
+                    images.append(image.copy())
+            without, with_glow = images
+            self.assertEqual(without.getpixel((0, 0)), with_glow.getpixel((0, 0)))
+            self.assertTrue(any(
+                all(bright >= dark for bright, dark in zip(glow, plain)) and glow != plain
+                for plain, glow in zip(without.getdata(), with_glow.getdata())
+            ))
+            self.assertIn((0, 0, 0), set(with_glow.getdata()))
+
+            settings["text_glow"] = "yes"
+            config.write_text(yaml.safe_dump({"graphics": {"test": settings}}))
+            with self.assertRaisesRegex(ValueError, "text_glow must be true or false"):
+                build(schedule, directory / "invalid.png", "test", config)
+
     def test_settings_control_background_optional_text_margin_and_exports(self):
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)

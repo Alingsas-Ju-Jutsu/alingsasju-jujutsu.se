@@ -312,6 +312,8 @@ för ett smalt typsnitt eller `typewriter` för skrivmaskinsstil. Lägg till en
 ny nyckel under `graphics:` för en ny affisch; bygg den med
 `python tools/build_graphics.py --graphic <namn>`. Den första storleken skrivs
 till standardfilnamnet och följande storlekar får bredden tillagd.
+Ange `text_glow: true` för ett mjukt vitt sken bakom varje textrad på
+träningsaffischen. Utelämna inställningen eller ange `false` för inget sken.
 Affischen i bakgrundsbildens ursprungliga pixelstorlek finns även som
 `<namn>-graphic-original.png` och länkas från Grafik.
 Varje affischtyp får fyra ensidiga PDF-filer, i stående A4 och A3, med

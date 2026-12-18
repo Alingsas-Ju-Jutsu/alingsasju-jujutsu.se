@@ -24,6 +24,7 @@ graphics:
     bottom_margin_percent: 1
     font: typewriter
     font_color: "#000000"
+    text_glow: true
     font_size: 22
     line_spacing: 10
     term_start_font_size: 35
