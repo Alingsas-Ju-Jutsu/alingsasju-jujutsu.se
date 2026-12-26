@@ -556,6 +556,8 @@ button:focus-visible,
 
 .training-schedule__sessions > div + div {
   margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid $line;
 }
 
 .training-schedule__sessions dt {
