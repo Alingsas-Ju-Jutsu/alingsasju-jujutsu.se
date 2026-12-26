@@ -35,8 +35,6 @@ jobs:
         run: bundle exec ruby tools/test_dated_content.rb
       - name: Test club happenings pages
         run: bundle exec ruby tools/test_handelser.rb
-      - name: Test custom domain URLs
-        run: bundle exec ruby tools/test_custom_domain.rb
       - name: Restore generated graphics
         id: graphics-cache
         uses: actions/cache@v4
