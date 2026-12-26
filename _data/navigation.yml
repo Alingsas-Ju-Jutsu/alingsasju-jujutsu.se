@@ -2,6 +2,8 @@
   links:
     - title: Kommande händelser
       url: "/foreningen/handelser/"
+    - title: Händelser
+      url: "/foreningen/aktuellt/"
     - title: Instruktörer
       url: "/foreningen/instruktorer/"
     - title: Ordningsregler

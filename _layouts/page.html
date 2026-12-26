@@ -5,14 +5,17 @@ layout: default
 {% if article_section == "archive" %}
   {% assign article_section = page.path | split: "/" | slice: 2 | first %}
 {% endif %}
+{% if page.layout == "post" %}
+  {% assign article_section = "handelser" %}
+{% endif %}
 {% assign is_article = false %}
-{% if article_section == "nyheter" or article_section == "graderingar" %}
+{% if article_section == "nyheter" or article_section == "graderingar" or article_section == "handelser" %}
   {% assign is_article = true %}
 {% endif %}
 
 <section class="page-hero">
   <div class="page-hero__inner">
-    <p class="eyebrow">{% if page.archived %}Arkiv{% elsif is_article %}Nyheter{% else %}{{ page.category | default: "Alingsås Ju-Jutsuklubb" }}{% endif %}</p>
+    <p class="eyebrow">{% if page.archived %}Arkiv{% elsif article_section == "handelser" %}Händelser{% elsif is_article %}Nyheter{% else %}{{ page.category | default: "Alingsås Ju-Jutsuklubb" }}{% endif %}</p>
     <h1>{{ page.title }}</h1>
   </div>
 </section>
@@ -28,6 +31,8 @@ layout: default
     {% if is_article %}
     {% if page.archived %}
     <a href="{{ '/foreningen/arkiv/nyheter/' | relative_url }}">Äldre nyheter</a>
+    {% elsif article_section == "handelser" %}
+    <a href="{{ '/foreningen/aktuellt/' | relative_url }}">Händelser</a>
     {% else %}
     <a href="{{ '/nyheter/' | relative_url }}">Nyheter</a>
     {% endif %}

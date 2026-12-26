@@ -2,6 +2,19 @@
 
 Jekyll-webbplats för GitHub Pages, konfigurerad för `https://alingsasju-jutsu.se`.
 
+## Anpassat domännamn
+
+`CNAME` och `_config.yml` anger `alingsasju-jutsu.se`, men det räcker inte
+ensamt för att koppla domänen till GitHub Pages. I GitHub-repot behöver en
+ansvarig även öppna **Settings → Pages**, ange `alingsasju-jutsu.se` under
+**Custom domain** och spara. Domänens DNS ska peka på GitHub Pages; den
+aktuella DNS-uppslagningen visar GitHubs fyra rekommenderade IPv4-adresser.
+
+När GitHub Pages har utfärdat TLS-certifikatet ska **Enforce HTTPS** aktiveras
+under samma inställningar. Kontrollera därefter att
+`https://alingsasju-jutsu.se/` fungerar utan certifikatvarning. Webbplatsens
+vanliga GitHub Pages-adress ska fortsätta fungera som förhandsvisning.
+
 ## Uppdatera träningstider
 
 Alla aktuella träningstider finns i **en enda fil**:
@@ -181,6 +194,12 @@ Anslagstavlan visar datum, rubrik och sammanfattning och länkar till den egna
 sidan. Använd `event_date`, inte `date`: händelsedatumet är inte ett
 publiceringsdatum och framtida händelser ska gå att läsa redan nu.
 
+Publiceringsnyheter och berättelser i **Händelser** (`_handelser/`) visas
+också på anslagstavlan på publiceringsdagen och de följande **14 dagarna**.
+De visas nyast först, före kommande aktiviteter och graderingstider.
+Publiceringsdatumet (`date`) är separat från kommande aktiviteters
+händelsedatum (`event_date`).
+
 **Kommande händelser** på `/foreningen/handelser/` listar alla framtida händelser
 och daterade graderingar i datumordning, även längre än sex veckor framåt.
 Sidan nås från Föreningen i menyn. Varje händelse visas med datum, rubrik,
@@ -224,23 +243,25 @@ sexveckorsgränsen. Händelsens egen sida publiceras så snart ändringen når
 `main` och finns kvar på `/foreningen/handelser/<filnamn>/` även när anslaget döljs.
 För att ta bort sidan också, radera händelsen i CMS eller dess Markdown-fil.
 Anslagstavlan visar även daterade graderingstider från `_data/groups.yml`
-inom samma sexveckorsgräns, tillsammans med händelserna i datumordning.
-Inga tider behöver skrivas in en gång till. Utan aktuella händelser eller
-graderingar eller schemaavvikelser inom respektive tidsgräns döljs hela
-anslagstavlan, inklusive rubriken. Schemaavvikelser från `_data/groups.yml`
-visas på anslagstavlan från och med dagens datum till och med **28 dagar
-framåt**. De ligger kvar även i det delade schemat utan fyraveckorsgränsen.
-Nyhetsartiklar läggs inte till automatiskt.
+inom samma sexveckorsgräns, tillsammans med kommande aktiviteter i datumordning.
+Inga tider behöver skrivas in en gång till. Om det saknas kommande aktiviteter,
+nypublicerade Händelser, graderingar och schemaavvikelser inom respektive
+tidsgräns döljs hela anslagstavlan, inklusive rubriken. Händelser, aktiviteter
+och graderingar visas i sina respektive datumordningar. Schemaavvikelser i
+`_data/groups.yml` visas från dagens datum till och med **28 dagar framåt**.
+De ligger kvar även i det delade schemat utan fyraveckorsgränsen.
+Äldre Händelser finns kvar på sidan `/foreningen/aktuellt/` efter att de
+försvunnit från anslagstavlan.
 
-GitHub Actions bygger och publicerar webbplatsen varje **måndag klockan
-03.17 UTC** (04.17 svensk vintertid, 05.17 sommartid), vid ändringar på
+GitHub Actions bygger och publicerar webbplatsen varje dag klockan
+**03.17 UTC** (04.17 svensk vintertid, 05.17 sommartid), vid ändringar på
 `main` och vid manuell start av publiceringsflödet. Schemalagda körningar
-kan försenas; informationen uppdateras efter nästa lyckade publicering.
-Ett passerat datum kan därför synas ungefär en vecka till. Detta gäller
-också graderingstider och schemaavvikelser. På Schema har graderingstiderna
-ingen sexveckorsgräns; schemaavvikelser har inte heller någon sådan gräns.
-Veckobygget ändrar inte återkommande träningstider och tidsstyr inte
-publiceringen av vanliga nyhetsartiklar.
+kan försenas eller hoppas över; informationen uppdateras efter nästa lyckade
+publicering. En passerad gräns kan därför synas längre än avsett, normalt upp
+emot ett dygn. Detta gäller också graderingstider och schemaavvikelser. På
+Schema har graderingstiderna ingen sexveckorsgräns; schemaavvikelser har inte
+heller någon sådan gräns. Dagsbygget ändrar inte återkommande träningstider
+och tidsstyr inte publiceringen av vanliga nyhetsartiklar.
 
 Datum för anslag, daterade graderingstider och avvikelser måste vara giltiga
 `YYYY-MM-DD`-datum. Felaktiga datum stoppar bygget med fil och fält angivna,
@@ -260,12 +281,15 @@ Instruktörssidan byggs av HTML-kort med vanliga porträttbilder.
 nya affischbilder när texten ändras.
 
 Varje post har `name` (namn), `image` (sökväg till porträttbild),
-`color` (kortets bakgrundsfärg), `level` (grad, till exempel `2 dan`)
+`color` (kortets färg), `level` (grad, till exempel `2 dan`)
 och `description` (valfri presentation). Graden visas under porträttet,
 med samma ju-jutsu-emblem som vid namnet. Med `level: ""` döljs gradfältet.
-Välj `black`, `brown`, `blue`, `orange` eller `green` för `color`, till
-exempel `color: brown`. Färgerna är anpassade för läsbar vit text.
-Utan `color` används svart.
+Välj `black`, `brown`, `blue`, `orange` eller `green` för enfärgade kort,
+till exempel `color: brown`. Färgerna är anpassade för läsbar vit text.
+Utan `color` används svart. För tre breda vertikala band skriver du två
+färgnamn med bindestreck: `white-green` ger vit/grön/vit och `green-white`
+ger grön/vit/grön. Byt ut `green` mot valfri bältesfärg; ordningen anger
+vilken färg som ligger ytterst.
 Med `description: ""` visas ingen
 presentationstext. Ordningen i filen styr ordningen på sidan. Kopiera en
 hel post för att lägga till en instruktör eller ta bort posten för att
@@ -391,6 +415,23 @@ Adresserna följer också menygrupperna: `/foreningen/`,
 Sidornas `permalink` anger adressen uttryckligen oavsett källmapp.
 Webbadress och intern metadata finns med i CMS-konfigurationen så att de
 bevaras vid redigering; webbadressen visas skrivskyddad.
+
+### Publicera en händelse
+
+Menyn **Föreningen → Händelser** är till för korta nyheter och berättelser
+från klubben, till exempel när en ny medlem börjar. Den är separat från
+**Kommande händelser**, som fortfarande listar träningar, graderingar och
+andra aktiviteter på `/foreningen/handelser/`. Händelseinlägg ligger på
+`/foreningen/aktuellt/` och finns kvar tills de tas bort.
+
+Skapa inlägget i CMS under **Händelser**. Fyll i rubrik, publiceringsdatum,
+en kort sammanfattning och hela inläggstexten. Datumet är när inlägget
+publiceras, inte datumet för en kommande aktivitet. Inlägg visas med det
+nyaste först. Bilder är valfria; lägg till en kort och meningsfull
+bildbeskrivning för varje bild så att den också kan förstås med skärmläsare.
+Inläggets egen sida får adressen
+`/foreningen/aktuellt/<inläggets-filnamn>/`. Om det ännu inte finns några
+inlägg visas ett meddelande i stället för en tom lista.
 
 ### Arkiv under Föreningen
 

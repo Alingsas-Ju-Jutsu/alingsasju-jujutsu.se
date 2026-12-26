@@ -9,6 +9,18 @@ module DatedContent
       today = TZInfo::Timezone.get("Europe/Stockholm").utc_to_local(site.time.getutc).to_date
       schedule = site.data.fetch("groups", {})
       activities = site.collections["activities"]&.docs || []
+      handelser = site.collections["handelser"]&.docs || []
+
+      recent_handelser = handelser.select do |handelse|
+        date = parse_date(handelse.data["date"], "#{handelse.relative_path}: date")
+        (today - 14..today).cover?(date)
+      end
+      recent_entries = recent_handelser.sort_by do |handelse|
+        [parse_date(handelse.data["date"], "#{handelse.relative_path}: date"), handelse.url.to_s]
+      end.reverse.map do |handelse|
+        date = parse_date(handelse.data["date"], "#{handelse.relative_path}: date")
+        { "date" => date.iso8601, "handelser" => handelse }
+      end
 
       upcoming_activities = activities.select do |activity|
         %w[title description].each do |field|
@@ -69,7 +81,7 @@ module DatedContent
       end
 
       site.data["dated_content"] = {
-        "board_entries" => board_entries.sort_by { |entry| entry["date"] },
+        "board_entries" => recent_entries + board_entries.sort_by { |entry| entry["date"] },
         "upcoming_entries" => upcoming_entries.sort_by { |entry| entry["date"] },
         "activities" => visible_activities.sort_by { |activity| activity.data["event_date"].to_s },
         "grading_groups" => grading_groups,
@@ -80,6 +92,8 @@ module DatedContent
     private
 
     def parse_date(value, location)
+      return value.to_date if value.respond_to?(:to_date) && !value.is_a?(String)
+
       text = value.to_s
       return Date.iso8601(text) if text.match?(/\A\d{4}-\d{2}-\d{2}\z/)
 

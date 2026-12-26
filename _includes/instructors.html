@@ -1,10 +1,11 @@
 <div class="instructor-grid">
   {% for instructor in site.data.instructors.instructors %}
-  <article class="instructor-card instructor-card--{{ instructor.color | default: 'black' | escape }}">
-    <h2 class="instructor-card__name">{{ instructor.name | escape }}</h2>
+  {% assign instructor_color = instructor.color | default: 'black' %}
+  <article class="instructor-card instructor-card--{{ instructor_color | escape }}{% if instructor_color contains '-' %} instructor-card--striped{% endif %}">
+    <h2 class="instructor-card__name"><span class="instructor-card__name-text">{{ instructor.name | escape }}</span></h2>
     <img class="instructor-card__portrait" src="{{ instructor.image | relative_url }}" alt="Porträtt av {{ instructor.name | escape }}" width="700" height="989" loading="lazy">
     {% if instructor.level and instructor.level != "" %}
-    <p class="instructor-card__level">{{ instructor.level | escape }}</p>
+    <p class="instructor-card__level"><span class="instructor-card__level-text">{{ instructor.level | escape }}</span></p>
     {% endif %}
     {% if instructor.description and instructor.description != "" %}
     <p class="instructor-card__description">{{ instructor.description | escape | newline_to_br }}</p>

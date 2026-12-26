@@ -1,0 +1,11 @@
+---
+layout: page
+---
+{{ content }}
+{% if page.images.size > 0 %}
+<div class="article-images">
+  {% for image in page.images %}
+  <img src="{{ image.image | relative_url | escape }}" alt="{{ image.alt | escape }}" loading="lazy">
+  {% endfor %}
+</div>
+{% endif %}

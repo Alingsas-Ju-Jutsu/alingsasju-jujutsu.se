@@ -49,6 +49,52 @@ content:
           - { name: image, label: Bild, type: image, required: true, description: "Ladda upp eller välj en bild som klubben får publicera." }
           - { name: alt, label: Bildbeskrivning, type: string, required: true, description: "Beskriv kort vad bilden visar. Texten används av skärmläsare och när bilden inte kan visas." }
 
+  - name: handelser
+    label: Händelser
+    type: collection
+    path: _handelser
+    format: yaml-frontmatter
+    subfolders: false
+    exclude: [".gitkeep"]
+    filename: "{primary}-{fields.date}.md"
+    view:
+      fields: [title, date]
+      primary: title
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Rubrik
+        type: string
+        required: true
+        description: "En kort rubrik för inlägget, till exempel om en ny medlem eller något nytt i klubben."
+      - name: date
+        label: Publiceringsdatum
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+        description: "Dagen inlägget publiceras. Detta är inte ett datum för en kommande träning eller aktivitet."
+      - name: description
+        label: Kort sammanfattning
+        type: text
+        required: true
+        description: "En eller två meningar som visas i listan över händelser och i sökresultat."
+      - name: body
+        label: Inlägg
+        type: rich-text
+        required: true
+        description: "Skriv hela inlägget. Använd underrubriker, listor och länkar vid behov."
+      - name: images
+        label: Bilder (valfritt)
+        type: object
+        list: true
+        description: "Lägg till valfria bilder efter inläggstexten och skriv en beskrivning för varje bild."
+        fields:
+          - { name: image, label: Bild, type: image, required: true }
+          - { name: alt, label: Bildbeskrivning, type: string, required: true, description: "Beskriv kort vad bilden visar för skärmläsare." }
+
   - name: schedule
     label: Träningstider och avgifter
     type: file
@@ -213,7 +259,7 @@ content:
           - { name: groups, label: Grupper, type: select, multiple: true, options: { values: [toddlers, children, adults] } }
           - { name: phone, label: Telefon, type: string }
           - { name: level, label: Grad, type: string }
-          - { name: color, label: Bältesfärg, type: string }
+          - { name: color, label: Bältesfärg, type: string, description: "Enfärgade val: black, brown, blue, orange eller green. För tre vertikala band anger du white-[färg] (vit/färg/vit) eller [färg]-white (färg/vit/färg), till exempel white-green eller green-white." }
           - { name: image, label: Porträtt, type: image }
           - { name: description, label: Beskrivning, type: text }
 

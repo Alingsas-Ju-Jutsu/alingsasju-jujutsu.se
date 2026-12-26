@@ -7,6 +7,7 @@ require_relative "../_plugins/dated_content"
 
 class DatedContentTest < Minitest::Test
   Activity = Struct.new(:data, :relative_path)
+  Handelse = Struct.new(:data, :url, :relative_path)
 
   def activity(date, title = "Activity")
     Activity.new(
@@ -15,11 +16,22 @@ class DatedContentTest < Minitest::Test
     )
   end
 
-  def generate(activities: [], groups: {}, exceptions: [], term_start: "", instant: "2026-11-27T12:00:00Z")
+  def handelse(date, title = "Händelse")
+    Handelse.new(
+      { "date" => date, "title" => title, "description" => "Information om händelsen." },
+      "/foreningen/aktuellt/#{title.downcase.gsub(/\s+/, '-')}/",
+      "_handelser/test.md"
+    )
+  end
+
+  def generate(activities: [], handelser: [], groups: {}, exceptions: [], term_start: "", instant: "2026-11-27T12:00:00Z")
     data = {
       "groups" => { "groups" => groups, "exceptions" => exceptions, "term_start" => { "date" => term_start } }
     }
-    collections = { "activities" => Struct.new(:docs).new(activities) }
+    collections = {
+      "activities" => Struct.new(:docs).new(activities),
+      "handelser" => Struct.new(:docs).new(handelser)
+    }
     site = Struct.new(:data, :time, :collections).new(data, Time.iso8601(instant), collections)
     DatedContent::Generator.new.generate(site)
     data.fetch("dated_content")
@@ -32,6 +44,34 @@ class DatedContentTest < Minitest::Test
     assert_equal %w[2026-11-27 2026-12-01 2027-01-08], result["activities"].map { |item| item.data["event_date"] }
     assert_equal %w[2026-11-27 2026-12-01 2027-01-08 2027-01-09], result["upcoming_entries"].map { |entry| entry["date"] }
     assert_equal original, Marshal.dump(activities), "Filtering must not delete or change source entries"
+  end
+
+  def test_board_places_handelser_from_the_last_14_days_newest_first_before_upcoming_entries
+    handelser = [
+      handelse("2026-11-12", "Fifteen days ago"),
+      handelse("2026-11-13", "Fourteen days ago"),
+      handelse("2026-11-27", "Today"),
+      handelse("2026-11-28", "Future"),
+      handelse("2026-11-20", "Last week")
+    ]
+    result = generate(activities: [activity("2026-12-01")], handelser: handelser)
+
+    assert_equal ["Today", "Last week", "Fourteen days ago"],
+                 result["board_entries"].filter_map { |entry| entry["handelser"]&.data&.fetch("title") }
+    assert_equal ["2026-11-27", "2026-11-20", "2026-11-13", "2026-12-01"],
+                 result["board_entries"].map { |entry| entry["date"] }
+    assert_equal ["2026-12-01"], result["upcoming_entries"].map { |entry| entry["date"] }
+  end
+
+  def test_handelser_window_expires_at_swedish_midnight
+    [
+      [handelse("2026-11-13", "Winter post"), "2026-11-27T22:59:59Z", "2026-11-27T23:00:00Z"],
+      [handelse("2026-06-13", "Summer post"), "2026-06-27T21:59:59Z", "2026-06-27T22:00:00Z"]
+    ].each do |post, before_midnight, at_midnight|
+      result = generate(handelser: [post], instant: before_midnight)
+      assert_equal [post.data.fetch("title")], result["board_entries"].map { |entry| entry.dig("handelser", :data, "title") }
+      assert_empty generate(handelser: [post], instant: at_midnight)["board_entries"]
+    end
   end
 
   def test_gradings_and_exceptions_expire_without_a_six_week_limit

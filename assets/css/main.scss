@@ -791,6 +791,51 @@ button:focus-visible,
   --instructor-color: #007f3a;
 }
 
+.instructor-card--white-black,
+.instructor-card--black-white {
+  --instructor-color: #000000;
+}
+
+.instructor-card--white-brown,
+.instructor-card--brown-white {
+  --instructor-color: #322820;
+}
+
+.instructor-card--white-blue,
+.instructor-card--blue-white {
+  --instructor-color: #1e00ac;
+}
+
+.instructor-card--white-orange,
+.instructor-card--orange-white {
+  --instructor-color: #ff7424;
+}
+
+.instructor-card--white-green,
+.instructor-card--green-white {
+  --instructor-color: #007f3a;
+}
+
+.instructor-card--striped {
+  border-color: transparent;
+}
+
+.instructor-card--white-black,
+.instructor-card--white-brown,
+.instructor-card--white-blue,
+.instructor-card--white-orange,
+.instructor-card--white-green {
+  background: linear-gradient(to right, #fff 0 33.333%, var(--instructor-color) 33.333% 66.666%, #fff 66.666% 100%);
+}
+
+.instructor-card--black-white,
+.instructor-card--brown-white,
+.instructor-card--blue-white,
+.instructor-card--orange-white,
+.instructor-card--green-white {
+  background: linear-gradient(to right, var(--instructor-color) 0 33.333%, #fff 33.333% 66.666%, var(--instructor-color) 66.666% 100%);
+}
+
 .page-content__body .instructor-card__name,
 .instructor-card__level {
   display: grid;
@@ -836,9 +881,19 @@ button:focus-visible,
   margin: 0;
 }
 
+.instructor-card--striped .instructor-card__portrait {
+  border-color: transparent;
+}
+
 .instructor-card__description {
   margin: 0;
   padding: 1rem;
+}
+
+.instructor-card--striped .instructor-card__description {
+  margin: 0 1rem 1rem;
+  background: var(--instructor-color);
+  color: white;
 }
 
 @media (max-width: 640px) {

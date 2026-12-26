@@ -16,6 +16,9 @@ collections:
   activities:
     output: true
     permalink: /foreningen/handelser/:name/
+  handelser:
+    output: true
+    permalink: /foreningen/aktuellt/:name/
   club_pages:
     output: true
 
@@ -39,6 +42,14 @@ defaults:
     values:
       layout: activity
       category: Kommande händelser
+  - scope:
+      path: ""
+      type: handelser
+    values:
+      layout: post
+      category: Händelser
+      seo:
+        type: BlogPosting
   - scope:
       path: ""
     values:
