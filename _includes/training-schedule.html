@@ -35,6 +35,9 @@
           <div>
             <dt>{{ session.day | escape }}{% if session.label and session.label != "" %} · {{ session.label | escape }}{% endif %}</dt>
             <dd>{{ session.start | escape }} – {{ session.end | escape }}</dd>
+            {% if session.description and session.description != "" %}
+              <dd class="training-schedule__session-description">{{ session.description | escape }}</dd>
+            {% endif %}
           </div>
         {% endfor %}
       </dl>

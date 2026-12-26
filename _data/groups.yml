@@ -42,6 +42,7 @@ groups:
       - day: Tisdagar
         label: Nybörjare
         short_label: Nyb.
+        description: Upp till och med vit-gult
         start: "18.30"
         end: "19.30"
       - day: Torsdagar

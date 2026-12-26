@@ -569,6 +569,13 @@ button:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+.training-schedule__sessions .training-schedule__session-description {
+  color: $muted;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
 .archived-schedule {
   margin: 2rem 0;
 }
