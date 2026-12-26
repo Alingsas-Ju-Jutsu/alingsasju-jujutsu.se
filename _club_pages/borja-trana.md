@@ -26,7 +26,7 @@ Nyfiken på att träna ju-jutsu? Det är bara att komma till ett av våra vuxenp
 
 ## Aktuella grupper och träningstider
 
-{% include training-schedule.html %}
+{% include schedule-summary.html %}
 
 Vill du börja träna? [Kontakta klubben](<{{ '/traning-praktiskt/kontakt/' | relative_url }}>) så hjälper vi dig att hitta rätt grupp.
 

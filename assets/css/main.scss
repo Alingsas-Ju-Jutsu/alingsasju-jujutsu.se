@@ -550,6 +550,20 @@ button:focus-visible,
   line-height: 1.4;
 }
 
+.schedule-detailed__groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 46rem;
+  margin: 2rem 0;
+}
+
+.schedule-detailed__ages {
+  margin: 0.5rem 0 0;
+  color: $muted;
+  font-size: 0.9rem;
+}
+
 .training-schedule__sessions {
   margin: 0;
 }

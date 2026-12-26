@@ -158,15 +158,17 @@ content:
               - { name: name, label: Namn, type: string }
               - { name: type, label: Typ, type: string, description: "barn eller vuxen" }
               - { name: ages, label: Ålder, type: string }
+              - { name: description, label: Gruppbeskrivning, type: text, required: false, description: "Valfri beskrivning som visas under gruppnamnet på sammanfattningssidor och som kortbeskrivning på Schema." }
               - name: sessions
                 label: Träningstillfällen
                 type: object
                 list: true
                 fields:
                   - { name: day, label: Dag, type: string, description: "T.ex. Söndagar" }
-                  - { name: label, label: Passets namn, type: string, required: false, description: "Valfritt, t.ex. Mon nybörjare" }
+                  - { name: label, label: Passets namn, type: string, required: false, description: "Valfritt, t.ex. Nybörjare eller Avancerad. Olika namn på pass delar upp gruppen i Schema-kort." }
                   - { name: short_label, label: Kort namn på affischen, type: string, required: false, description: "Valfritt, t.ex. Ny. Annars används passets namn." }
-                  - { name: description, label: Passets beskrivning, type: text, required: false, description: "Valfri text som visas under passets tid på schemat, men inte på träningsaffischen." }
+                  - { name: description, label: Passets beskrivning, type: text, required: false, description: "Valfri text som visas under passets tid i sammanfattningen och som kortbeskrivning på Schema, men inte på träningsaffischen." }
+                  - { name: shared, label: Gemensamt pass, type: boolean, required: false, description: "Markera för pass som visas i varje Schema-kort för gruppens namngivna undergrupper, till exempel ett gemensamt pass." }
                   - { name: start, label: Start, type: string, description: "Format 18.30" }
                   - { name: end, label: Slut, type: string, description: "Format 19.30" }
               - name: grading

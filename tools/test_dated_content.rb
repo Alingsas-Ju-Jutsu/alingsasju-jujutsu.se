@@ -204,7 +204,7 @@ class DatedContentTest < Minitest::Test
     Dir.mktmpdir do |source|
       root = File.expand_path("..", __dir__)
       %w[_includes _layouts _data _activities].each { |dir| FileUtils.mkdir_p(File.join(source, dir)) }
-      %w[training-schedule grading-time notice-board upcoming-events navigation-links article-images swedish-date].each do |name|
+      %w[schedule-summary schedule-detailed grading-time notice-board upcoming-events navigation-links article-images swedish-date].each do |name|
         FileUtils.cp(File.join(root, "_includes/#{name}.html"), File.join(source, "_includes"))
       end
       %w[home activity page].each do |name|
@@ -214,8 +214,8 @@ class DatedContentTest < Minitest::Test
       FileUtils.cp(File.join(root, "_club_pages/index.md"), File.join(source, "index.md"))
       FileUtils.cp(File.join(root, "_club_pages/foreningen/handelser.md"), File.join(source, "handelser.md"))
       FileUtils.cp(File.join(root, "_club_pages/traning-praktiskt/barntraning.md"), File.join(source, "barntraning.md"))
-      File.write(File.join(source, "schema.html"), "---\n---\n{% include training-schedule.html show_grading=true %}")
-      File.write(File.join(source, "borja.html"), "---\n---\n{% include training-schedule.html %}")
+      File.write(File.join(source, "schema.html"), "---\n---\n{% include schedule-detailed.html show_grading=true %}")
+      File.write(File.join(source, "borja.html"), "---\n---\n{% include schedule-summary.html %}")
       entries = [
         activity("2026-11-26", "Old notice"),
         activity("2026-11-27", "Today"),
@@ -291,6 +291,11 @@ class DatedContentTest < Minitest::Test
         assert_equal visible ? 1 : 0, schema.css(".training-schedule__gradings").length
         assert_equal visible ? 1 : 0, schema.css(".training-schedule__grading").length
         refute_includes schema.css(".training-schedule__gradings").text, "Old group"
+        current_schedule_card = schema.css(".schedule-detailed__group").find do |entry|
+          entry.at_css("h3").text.include?("Current group")
+        end
+        assert_includes current_schedule_card.text, "Sunday"
+        assert_includes current_schedule_card.text, "Tuesday", "unlabeled sessions are included in subgroup cards"
         if index.zero?
           assert_operator home.to_html.index('id="anslagstavla"'), :<, home.to_html.index('class="training-schedule"')
           assert_equal ["Today", "Current group – preliminär graderingstid", "Avvikelse i träningsschemat", "Day 42"], home.css(".notice-board h3").map(&:text)

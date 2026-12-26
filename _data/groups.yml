@@ -48,11 +48,13 @@ groups:
       - day: Torsdagar
         label: Avancerad
         short_label: Avanc.
+        description: Från och med gul-vitt
         start: "18.30"
         end: "19.30"
       - day: Söndagar
         label: Gemensam
         short_label: Alla
+        shared: true
         start: "18.30"
         end: "19.30"
     grading:

@@ -53,9 +53,11 @@ sluttiden. Lägg till en valfri `label` när ett pass behöver ett eget namn,
 till exempel `label: Nybörjare`. Namnet visas tillsammans med tiden på
 webbplatsen och träningsaffischen. En valfri `short_label: Ny` ger passet ett
 kortare namn på affischen; om det saknas används `label` även där.
-Lägg till en valfri `description` för en kort beskrivning som visas under
-passets tid på startsidan, Schema och Börja träna. Beskrivningen visas inte på
-träningsaffischen.
+Lägg till en valfri `description` för en kort beskrivning. Den visas under
+passets tid på startsidan och Börja träna, och som kortets undertitel på Schema.
+Beskrivningen visas inte på träningsaffischen. Markera `shared: true` för ett
+pass som alla namngivna undergrupper delar; det visas då i varje relevant kort
+på Schema utan att tid eller beskrivning behöver kopieras.
 
 Exempel på en vuxengrupp med två träningstillfällen:
 
