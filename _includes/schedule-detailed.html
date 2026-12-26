@@ -1,0 +1,108 @@
+<div class="training-schedule__term-start">
+  <h3>Terminsstart</h3>
+  {% assign term_start_date = site.data.groups.term_start.date | strip %}
+  {% if term_start_date != "" %}
+    <p>{{ term_start_date | escape }}</p>
+  {% else %}
+    <p>Datum meddelas snart.</p>
+  {% endif %}
+</div>
+{% if include.show_grading == true %}
+  {% if site.data.dated_content.grading_groups.size > 0 %}
+<section class="training-schedule__gradings" aria-labelledby="grading-times-title">
+<h2 id="grading-times-title">Graderingstider</h2>
+<p>Se också <a href="{{ '/traning-praktiskt/barntraning/#barngraderingar' | relative_url }}">rekommendationer och minimikrav inför barngradering</a>.</p>
+  {% for grading_group in site.data.dated_content.grading_groups %}
+<div class="training-schedule__grading">
+  {% include grading-time.html group=grading_group %}
+</div>
+  {% endfor %}
+</section>
+  {% endif %}
+{% endif %}
+<div class="schedule-detailed__groups">
+  {% for group_entry in site.data.groups.groups %}
+    {% assign group = group_entry[1] %}
+    {% assign subgroup_labels = "" | split: "," %}
+    {% if group.sessions %}
+      {% assign subgroup_labels = group.sessions | map: "label" | uniq %}
+    {% endif %}
+    {% assign has_subgroups = false %}
+    {% for subgroup_label in subgroup_labels %}
+      {% if subgroup_label and subgroup_label != "" %}
+        {% assign subgroup_session = group.sessions | where: "label", subgroup_label | first %}
+        {% if subgroup_session.shared != true %}
+          {% assign has_subgroups = true %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if has_subgroups %}
+      {% for subgroup_label in subgroup_labels %}
+        {% if subgroup_label and subgroup_label != "" %}
+          {% assign subgroup_session = group.sessions | where: "label", subgroup_label | first %}
+          {% if subgroup_session.shared != true %}
+            {% assign card_description = subgroup_session.description | default: group.description %}
+            <div class="training-schedule__group schedule-detailed__group">
+              <div class="training-schedule__group-intro">
+                <h3>{{ group.name | escape }} – {{ subgroup_label | escape }}</h3>
+                {% if group.ages and group.ages != "" %}
+                  <p class="schedule-detailed__ages">{{ group.ages | escape }}</p>
+                {% endif %}
+                {% if card_description and card_description != "" %}
+                  <p class="training-schedule__group-description">{{ card_description | escape }}</p>
+                {% endif %}
+              </div>
+              <dl class="training-schedule__sessions">
+                {% for session in group.sessions %}
+                  {% assign session_label = session.label | default: "" | strip %}
+                  {% if session.shared == true or session_label == subgroup_label or session_label == "" %}
+                    <div>
+                      <dt>{{ session.day | escape }}</dt>
+                      <dd>{{ session.start | escape }} – {{ session.end | escape }}</dd>
+                      {% if session.description and session.description != "" and session_label != subgroup_label %}
+                        <dd class="training-schedule__session-description">{{ session.description | escape }}</dd>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </dl>
+            </div>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <div class="training-schedule__group schedule-detailed__group">
+        <div class="training-schedule__group-intro">
+          <h3>{{ group.name | escape }}{% if group.label and group.label != "" %} – {{ group.label | escape }}{% endif %}</h3>
+          {% if group.ages and group.ages != "" %}
+            <p class="schedule-detailed__ages">{{ group.ages | escape }}</p>
+          {% endif %}
+          {% if group.description and group.description != "" %}
+            <p class="training-schedule__group-description">{{ group.description | escape }}</p>
+          {% endif %}
+        </div>
+        <dl class="training-schedule__sessions">
+          {% for session in group.sessions %}
+            <div>
+              <dt>{{ session.day | escape }}{% if session.label and session.label != "" %} · {{ session.label | escape }}{% endif %}</dt>
+              <dd>{{ session.start | escape }} – {{ session.end | escape }}</dd>
+              {% if session.description and session.description != "" %}
+                <dd class="training-schedule__session-description">{{ session.description | escape }}</dd>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </dl>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% if site.data.dated_content.exceptions.size > 0 %}
+  <div class="training-schedule__exceptions">
+    <h3>Avvikelser i träningsschemat</h3>
+    <ul>
+      {% for exception in site.data.dated_content.exceptions %}
+        <li><time datetime="{{ exception.date | escape }}">{{ exception.date | escape }}</time> – {{ exception.reason | escape }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
