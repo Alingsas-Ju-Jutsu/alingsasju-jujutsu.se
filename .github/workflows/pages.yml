@@ -35,6 +35,8 @@ jobs:
         run: bundle exec ruby tools/test_dated_content.rb
       - name: Test club happenings pages
         run: bundle exec ruby tools/test_handelser.rb
+      - name: Test custom domain URLs
+        run: bundle exec ruby tools/test_custom_domain.rb
       - name: Restore generated graphics
         id: graphics-cache
         uses: actions/cache@v4
@@ -50,16 +52,13 @@ jobs:
       - name: Build site
         env:
           JEKYLL_ENV: production
-          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
-          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends python3-pil
           /usr/bin/python3 tools/test_resize_article_images.py
           bundle exec ruby tools/test_article_images.rb
           bundle exec ruby tools/test_archive_navigation.rb
-          ruby -ryaml -e 'File.write(File.join(ENV.fetch("RUNNER_TEMP"), "pages-config.yml"), { "url" => ENV.fetch("PAGES_ORIGIN"), "baseurl" => ENV.fetch("PAGES_BASE_PATH") }.to_yaml)'
-          bundle exec jekyll build --config "_config.yml,$RUNNER_TEMP/pages-config.yml"
+          bundle exec jekyll build --config "_config.yml"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

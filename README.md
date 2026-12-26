@@ -12,8 +12,9 @@ aktuella DNS-uppslagningen visar GitHubs fyra rekommenderade IPv4-adresser.
 
 När GitHub Pages har utfärdat TLS-certifikatet ska **Enforce HTTPS** aktiveras
 under samma inställningar. Kontrollera därefter att
-`https://alingsasju-jutsu.se/` fungerar utan certifikatvarning. Webbplatsens
-vanliga GitHub Pages-adress ska fortsätta fungera som förhandsvisning.
+`https://alingsasju-jutsu.se/` fungerar utan certifikatvarning. Publiceringen
+byggs för den anpassade domänens rot; GitHub Pages-projektadressen är inte en
+separat förhandsvisning och kan omdirigeras till den anpassade domänen.
 
 ## Uppdatera träningstider
 
@@ -616,26 +617,20 @@ Webbplatsen byggs och publiceras av GitHub Actions-arbetsflödet i
 `.github/workflows/pages.yml`. Välj **GitHub Actions** som källa för byggning
 och publicering under Pages i kodförrådets inställningar.
 
-Publiceringsflödet läser webbplatsens domän och bassökväg från GitHub Pages
-och åsidosätter motsvarande värden i `_config.yml` för den byggningen.
-Testwebbplatsen på
-`https://alingsas-ju-jutsu.github.io/alingsasju-jujutsu.se/` använder därför
-kodförrådets sökväg för resurser och länkar. Vid lansering anger du
-`alingsasju-jutsu.se` som egen domän under **Settings → Pages**, uppdaterar DNS
-och kör publiceringsflödet igen. Då används domänen utan kodförrådets sökväg;
-ingen kodändring behövs. Lokal förhandsvisning med Docker påverkas inte.
+Publiceringsflödet bygger webbplatsen med domänen och bassökvägen från
+`_config.yml`: `https://alingsasju-jutsu.se` och en tom bassökväg. Därför
+publiceras CSS, JavaScript, bilder och interna länkar från domänens rot, utan
+`/alingsasju-jujutsu.se`. GitHub Pages-projektadressen är inte en separat
+förhandsvisning; använd den lokala Docker-förhandsvisningen för granskning.
 
 ## Lansering på alingsasju-jutsu.se
 
-1. Låt domänens befintliga DNS-inställningar vara oförändrade medan
-   testwebbplatsen granskas. Se till att det uppdaterade publiceringsflödet
-   har skickats till `main`.
-2. När det är dags att byta öppnar du **Settings → Pages**, behåller
-   **GitHub Actions** som källa och anger `alingsasju-jutsu.se` under
+1. Öppna **Settings → Pages**, behåll
+   **GitHub Actions** som källa och ange `alingsasju-jutsu.se` under
    **Custom domain**. Kodförrådets `CNAME`-fil innehåller redan domänen,
    men med denna Actions-baserade publicering måste den även anges i
    Pages-inställningarna.
-3. Hos DNS-leverantören ersätter du motstridiga A/AAAA-graphic för
+2. Hos DNS-leverantören ersätter du motstridiga A/AAAA-graphic för
    rotdomänens webbplats (`@`) med GitHub Pages A-graphic:
 
    | Typ | Namn | Värde |
@@ -654,19 +649,18 @@ ingen kodändring behövs. Lokal förhandsvisning med Docker påverkas inte.
    IPv6-besökare inte fortsätter hamna på den gamla servern. Kontrollera
    aktuella värden i GitHubs [dokumentation för egna domäner](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
    innan DNS ändras.
-4. Öppna **Actions → Deploy Jekyll site to Pages → Run workflow** och välj
-   `main` efter att domänen sparats. Byggningen använder automatiskt domänen
-   och en tom bassökväg i stället för `/alingsasju-jujutsu.se`.
-5. Vänta på Pages DNS-kontroll och att certifikatet utfärdas. Aktivera sedan
+3. Öppna **Actions → Deploy Jekyll site to Pages → Run workflow** och välj
+   `main` efter att domänen sparats. Byggningen använder värdena i
+   `_config.yml`, alltså domänroten utan `/alingsasju-jujutsu.se`.
+4. Vänta på Pages DNS-kontroll och att certifikatet utfärdas. Aktivera sedan
    **Enforce HTTPS** under **Settings → Pages** när valet blir tillgängligt.
-6. Kontrollera `https://alingsasju-jutsu.se/` och
+5. Kontrollera `https://alingsasju-jutsu.se/` och
    `https://www.alingsasju-jutsu.se/`, inklusive bilder, menyer, träningsschema
    och en nyhetsartikel. Kontrollera att länkar och kanoniska URL:er använder
    den riktiga domänen utan kodförrådets prefix. GitHubs projektadress kan
    därefter omdirigeras till den egna domänen.
 
-Du behöver inte ändra `_config.yml`, Markdown-länkar eller CSS-sökvägar vid
-bytet: arbetsflödet hämtar publiceringsadressen från GitHub Pages-inställningarna.
+`_config.yml` styr publiceringsadressen och ska stämma med domänen i Pages.
 DNS-ändringar och utfärdande av certifikat kan ta tid. Behåll åtkomsten till
 det gamla webbhotellet tills den nya webbplatsen har bekräftats fungera.
 
